@@ -8,7 +8,7 @@ const sans = Inter({ variable: "--font-sans-family", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-mono-family", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Kapazitätsplaner", template: "%s · Kapazitätsplaner" },
+  title: { default: "Capa – Kapazitätsplaner", template: "%s · Capa" },
   description: "Kapazitäten der Projektmanager im Überblick – für Teams und Abteilungen.",
 };
 

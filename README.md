@@ -1,4 +1,4 @@
-# Kapazitätsplaner
+# Capa – Kapazitätsplaner
 
 Ein Board für Projektmanagement-Abteilungen: Alle Projektmanager tragen ihre Auslastung pro Monat (in %) ein.
 Die Leitung sieht auf einen Blick, wer wie ausgelastet ist, und das Team sieht, wo noch Kapazität frei ist.

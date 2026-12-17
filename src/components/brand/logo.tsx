@@ -11,7 +11,7 @@ export function Logo({ className, withText = true }: { className?: string; withT
           <path d="M20 19V5" />
         </svg>
       </span>
-      {withText && <span>Kapazitätsplaner</span>}
+      {withText && <span>Capa</span>}
     </span>
   );
 }
