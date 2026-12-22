@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capa Demo</title>
+<meta name="claude:search" content="Klickbare Demo von Capa, einem Kapazitätsplaner für Projektmanagement-Abteilungen. Man meldet sich als Beispielperson an, trägt Auslastung pro Monat in Prozent ein und sieht über jedem Monat die Summe und die freie Kapazität des Teams. Mit Rollen Owner, Admin und User, Einladungen, Einstellungen und Jahreswechsel. Ähnlich einer Ressourcenplanung oder Auslastungstabelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f8f9fc;--card:#fff;--ink:#1e2233;--muted:#6b7086;--line:#e3e5ee;--soft:#f1f2f7;--pri:#4352d8;--pri-ink:#fff;--pri-soft:#eceefd;--red:#d9363e;
+--l-low-bg:#ecfdf5;--l-low:#065f46;--l-mid-bg:#f7fee7;--l-mid:#3f6212;--l-high-bg:#fffbeb;--l-high:#92400e;--l-full-bg:#fff1f2;--l-full:#9f1239;
+--b-low:#10b981;--b-mid:#84cc16;--b-high:#f59e0b;--b-full:#f43f5e}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12141c;--card:#1a1d28;--ink:#e8e9f0;--muted:#9a9fb5;--line:#2b2f3e;--soft:#222634;--pri:#7783f0;--pri-ink:#0f1120;--pri-soft:#262b4a;
+--l-low-bg:#0d2e24;--l-low:#6ee7b7;--l-mid-bg:#1f2b0e;--l-mid:#bef264;--l-high-bg:#33240b;--l-high:#fcd34d;--l-full-bg:#3a1320;--l-full:#fda4af}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12141c;--card:#1a1d28;--ink:#e8e9f0;--muted:#9a9fb5;--line:#2b2f3e;--soft:#222634;--pri:#7783f0;--pri-ink:#0f1120;--pri-soft:#262b4a;
+--l-low-bg:#0d2e24;--l-low:#6ee7b7;--l-mid-bg:#1f2b0e;--l-mid:#bef264;--l-high-bg:#33240b;--l-high:#fcd34d;--l-full-bg:#3a1320;--l-full:#fda4af}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--pri)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1600px;margin:0 auto;padding:0 20px}
+.narrow{max-width:1180px}
+/* Demo bar */
+.demo{background:#1f2559;color:#e6e8ff;font-size:13px}
+.demo .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-height:42px;padding-block:6px}
+.demo b{font-weight:600;color:#fff}
+.demo select{background:#2d3475;border:1px solid #474fa0;color:#fff;border-radius:8px;padding:4px 8px;font-size:13px;min-height:32px}
+.demo button{background:transparent;border:1px solid #474fa0;color:#e6e8ff;border-radius:8px;padding:4px 10px;font-size:13px;min-height:32px}
+.demo button:hover{background:#2d3475}
+.demo .sp{flex:1}
+/* Header */
+header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.01em;background:none;border:0;padding:0}
+.logo i{display:inline-flex;width:32px;height:32px;border-radius:11px;background:var(--pri);color:var(--pri-ink);align-items:center;justify-content:center;box-shadow:0 2px 8px color-mix(in srgb,var(--pri) 35%,transparent)}
+.who{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:99px;padding:3px 10px 3px 3px}
+.who:hover{background:var(--soft)}
+/* Generic */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 15px;border-radius:10px;border:1px solid transparent;background:var(--pri);color:var(--pri-ink);font-weight:500;font-size:14px;white-space:nowrap;transition:.15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn.out{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.out:hover{background:var(--soft)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.lg{height:46px;font-size:15px;padding:0 20px}
+.btn.icon{width:34px;height:34px;padding:0}
+.btn svg,.ic{width:16px;height:16px;flex:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:1px}
+.inp{height:40px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px;outline:none}
+.inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent)}
+textarea.inp{height:auto;padding:10px 12px;resize:none}
+label.l{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.hint{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(20,25,60,.04)}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:500;background:var(--pri-soft);color:var(--pri);white-space:nowrap}
+.badge.gray{background:var(--soft);color:var(--muted)}
+.badge.amber{background:var(--l-high-bg);color:var(--l-high)}
+.badge svg{width:12px;height:12px}
+.av{display:inline-flex;width:32px;height:32px;flex:none;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+h1{font-size:clamp(26px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 0;font-weight:600}
+h2{font-size:18px;margin:0;font-weight:600;letter-spacing:-.01em}
+.back{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--muted);background:none;border:0;padding:0}
+.back:hover{color:var(--ink)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+main{padding:28px 0 60px}
+/* Login */
+.login{display:grid;min-height:calc(100vh - 42px);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.login .art{position:relative;overflow:hidden;background:#23295f;color:#fff;padding:48px;display:flex;flex-direction:column}
+.login .art::before{content:"";position:absolute;inset:0;opacity:.14;background-image:radial-gradient(circle at 1px 1px,#fff 1px,transparent 0);background-size:22px 22px}
+.login .art::after{content:"";position:absolute;width:30rem;height:30rem;right:-10rem;top:-10rem;border-radius:50%;background:#6c7cf5;opacity:.35;filter:blur(70px)}
+.login .art>*{position:relative;z-index:1}
+.login .art .logo i{background:#fff;color:#23295f}
+.login .art h3{font-size:clamp(30px,3.4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:auto 0 0;font-weight:600}
+.login .art h3 span{color:#b8c0ff}
+.login .art p{color:#d4d8ff;max-width:440px}
+.prev{margin-top:28px;max-width:460px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:16px;padding:14px}
+.prev div{display:grid;grid-template-columns:5rem repeat(4,1fr);gap:6px;margin-bottom:6px;font-size:12px}
+.prev span.c{border-radius:6px;padding:4px 0;text-align:center;font-weight:600;color:#1e2233}
+.login .form{display:flex;align-items:center;justify-content:center;padding:32px}
+.login .form>div{width:100%;max-width:380px}
+.prov{display:grid;gap:10px;margin-top:28px}
+.prov .btn{justify-content:center}
+.or{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);margin:22px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+@media(max-width:860px){.login{grid-template-columns:1fr}.login .art{display:none}}
+/* Home */
+.grid3{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:28px}
+.dept{display:flex;flex-direction:column;text-align:left;padding:20px;border-radius:18px;transition:.15s}
+.dept .badge{flex:none;align-self:flex-start}.dept h2{flex:1}
+.dept:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--pri) 35%,var(--line));box-shadow:0 8px 24px rgba(20,25,60,.08)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:58px;margin-top:18px}
+.spark>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.spark .t{height:40px;width:100%;background:var(--soft);border-radius:3px;display:flex;align-items:flex-end;overflow:hidden}
+.spark .t i{display:block;width:100%;border-radius:3px}
+.spark small{font-size:9px;color:var(--muted)}
+.empty{margin-top:30px;border:1.5px dashed var(--line);border-radius:24px;background:var(--card);padding:60px 20px;text-align:center}
+/* Tabs */
+.tabs{display:inline-flex;border:1px solid var(--line);background:var(--soft);border-radius:13px;padding:4px}
+.tabs button{display:inline-flex;align-items:center;gap:8px;border:0;background:none;border-radius:9px;padding:7px 14px;font-size:14px;font-weight:500;color:var(--muted)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* Stats */
+.stats{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{display:flex;gap:12px;padding:16px;border-radius:16px}
+.stat .i{display:inline-flex;width:36px;height:36px;flex:none;border-radius:11px;background:var(--pri-soft);color:var(--pri);align-items:center;justify-content:center}
+.stat .k{font-size:12px;color:var(--muted);font-weight:500}
+.stat .v{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.stat .h{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.stat .i{display:none}.stat{padding:12px}}
+/* Board */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 14px}
+.search{position:relative;width:290px;max-width:100%}
+.search .inp{padding-left:36px;height:38px}
+.search svg{position:absolute;left:11px;top:11px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:500;min-height:32px}
+.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.tbl{overflow-x:auto;border-radius:18px}
+table.b{width:100%;min-width:1240px;border-collapse:separate;border-spacing:0;font-size:14px}
+table.b th,table.b td{border-bottom:1px solid var(--line)}
+table.b tbody tr:last-child td{border-bottom:0}
+table.b thead tr:first-child{background:var(--soft)}
+.stick{position:sticky;left:0;z-index:2;background:var(--card)}
+thead tr:first-child .stick{background:var(--soft)}
+.sumlbl{font-size:11px;letter-spacing:.02em;color:var(--muted);text-align:left;padding:8px 16px;vertical-align:bottom;font-weight:500}
+.tot{padding:12px 5px 8px;vertical-align:bottom;text-align:center}
+.tot b{display:block;font-size:13px;font-weight:600}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .4s}
+.tot small{font-size:10px;font-weight:600}
+.free{color:var(--l-low)}.full{color:var(--l-full)}
+.hd th{font-size:12px;color:var(--muted);font-weight:500;padding:10px 6px;text-align:center}
+.hd th.left{text-align:left;padding-left:16px}
+.cur{background:color-mix(in srgb,var(--pri) 6%,transparent)}
+.hd th.cur{color:var(--pri);font-weight:600}
+tbody tr:hover td{background:color-mix(in srgb,var(--soft) 55%,var(--card))}
+tbody tr.me td{background:color-mix(in srgb,var(--pri) 4%,var(--card))}
+.nm{display:flex;align-items:center;gap:10px;padding:8px 16px;width:230px}
+.nm b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.tx{padding:6px 6px;width:165px}
+.cell{height:36px;width:100%;min-width:52px;border-radius:9px;border:1px solid transparent;text-align:center;font-family:"JetBrains Mono",monospace;font-size:13px;background:transparent;outline:none;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+input.cell{cursor:text}
+input.cell:hover{border-color:var(--line)}
+input.cell:focus{border-color:var(--pri);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent);color:var(--ink)}
+input.cell.over{border-color:var(--red);color:var(--red)}
+.txt{height:36px;width:100%;border:1px solid transparent;border-radius:9px;background:transparent;padding:0 8px;font-size:14px;outline:none;text-overflow:ellipsis}
+input.txt:hover{border-color:var(--line)}
+input.txt:focus{border-color:var(--pri);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent)}
+div.txt{display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.lv-empty{color:color-mix(in srgb,var(--muted) 55%,transparent)}
+.lv-low{background:var(--l-low-bg);color:var(--l-low)}.lv-mid{background:var(--l-mid-bg);color:var(--l-mid)}
+.lv-high{background:var(--l-high-bg);color:var(--l-high)}.lv-full{background:var(--l-full-bg);color:var(--l-full)}
+td.mc{padding:6px 3px}
+td.avg{text-align:center;font-size:12px;color:var(--muted);width:60px}
+td.act{width:44px;padding-right:8px}
+.act .btn{opacity:.35}
+tr:hover .act .btn,.act .btn:focus-visible{opacity:1}
+kbd{border:1px solid var(--line);background:var(--soft);border-radius:4px;padding:0 4px;font-family:"JetBrains Mono",monospace;font-size:10px}
+/* Settings */
+.set{display:grid;gap:22px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+@media(max-width:1000px){.set{grid-template-columns:1fr}}
+.sec{padding:24px}
+.sec>p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.list{list-style:none;margin:18px 0 0;padding:0;border:1px solid var(--line);border-radius:14px}
+.list li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .t{flex:1}
+.list .t small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list.dash{border-style:dashed}
+.roles{margin-top:18px;border-radius:14px;background:var(--soft);padding:14px 16px;font-size:14px;color:var(--muted)}
+.roles p{margin:4px 0}.roles b{color:var(--ink);font-weight:500}
+.sw{position:relative;width:38px;height:22px;flex:none;border-radius:99px;border:0;background:var(--line);transition:.15s;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:.15s}
+.sw[aria-checked=true]{background:var(--pri)}.sw[aria-checked=true]::after{left:19px}
+.field{margin-top:18px}
+.danger-card{border-color:color-mix(in srgb,var(--red) 30%,var(--line))}
+/* Menu, modal, toast */
+.menu{position:fixed;z-index:60;min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(20,25,60,.16);padding:5px}
+.menu button{display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px}
+.menu button:hover,.menu button:focus{background:var(--soft);outline:none}
+.menu button svg{color:var(--muted)}
+.menu .red{color:var(--red)}.menu .red svg{color:var(--red)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}
+.menu .lbl{font-size:12px;color:var(--muted);padding:6px 10px 2px}
+.ov{position:fixed;inset:0;z-index:70;background:rgba(10,12,30,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px;animation:f .15s}
+.modal{width:100%;max-width:470px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.25);padding:24px;animation:z .15s}
+.modal h2{margin-bottom:6px}
+.modal .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:22px}
+@keyframes f{from{opacity:0}}@keyframes z{from{opacity:0;transform:scale(.96)}}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:grid;gap:8px;max-width:360px}
+.toast{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--b-low);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(20,25,60,.15);font-size:14px;animation:z .2s}
+.toast.err{border-left-color:var(--red)}
+.toast small{display:block;color:var(--muted);font-size:13px}
+.pick{display:grid;gap:8px;margin-top:14px}
+.pick button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
+.pick button:hover{border-color:var(--pri);background:var(--pri-soft)}
+.pick .t{flex:1}.pick small{display:block;color:var(--muted);font-size:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo"><div class="wrap" id="demobar"><span><b>Demo-Version</b> · Beispieldaten, nur in deinem Browser gespeichert</span></div></div>
+<div id="app"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+{
+// ---------- Icons ----------
+const P={
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+arch:'<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+gear:'<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+uplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+left:'<path d="m15 18-6-6 6-6"/>',
+right:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+gauge:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+spark:'<path d="M9.94 14.06 8 20l-1.94-5.94L0 12l6.06-1.94L8 4l1.94 6.06L16 12z" transform="translate(4 0) scale(.9)"/>',
+trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+fill:'<path d="M17 12H3M11 18l6-6-6-6M21 5v14"/>',
+erase:'<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9"/>',
+crown:'<path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zM5 20h14"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+uminus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/>',
+mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+copy:'<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+calplus:'<path d="M8 2v4M16 2v4M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M3 10h18M16 19h6M19 16v6"/>',
+out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+bld:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+};
+const ic=(n,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const logoSvg='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19v-6M10 19V8M15 19v-4M20 19V5"/></svg>';
+
+// ---------- Helpers ----------
+const MONTHS=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const MONTHS_L=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const ROLE={owner:'Owner',admin:'Admin',member:'User'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const NOW=new Date(), YEAR=NOW.getFullYear();
+const uid=()=>Math.random().toString(36).slice(2,10);
+const level=(p,max)=>!p?'empty':p/max<.5?'low':p/max<.8?'mid':p/max<1?'high':'full';
+const BAR={empty:'var(--line)',low:'var(--b-low)',mid:'var(--b-mid)',high:'var(--b-high)',full:'var(--b-full)'};
+const PAL=[['#e0e4ff','#3843b8'],['#d1fae5','#047857'],['#e0f2fe','#0369a1'],['#fef3c7','#92400e'],['#ffe4e6','#be123c'],['#ede9fe','#6d28d9'],['#ccfbf1','#0f766e'],['#ffedd5','#c2410c']];
+const avatar=u=>{let h=2166136261;for(const c of u.id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;const [bg,fg]=PAL[h%PAL.length];const i=((u.first||'')[0]||'')+((u.last||'')[0]||'')||u.email[0];return `<span class="av" style="background:${bg};color:${fg}">${esc(i.toUpperCase())}</span>`};
+const name=u=>[u.first,u.last].filter(Boolean).join(' ')||u.email;
+const FREEMAIL=['gmail.com','outlook.com','hotmail.com','bluewin.ch','gmx.ch','yahoo.com','icloud.com','proton.me'];
+
+// ---------- Beispieldaten ----------
+function seed(){
+  const P=[['anna','Anna','Muster'],['ben','Ben','Keller'],['carla','Carla','Schmid'],['david','David','Huber'],['elena','Elena','Meier'],['fabio','Fabio','Rossi'],['lara','Lara','Brunner'],['marco','Marco','Frei']];
+  const users=P.map(([id,first,last])=>({id,first,last,email:`${first.toLowerCase()}.${last.toLowerCase()}@firma.ch`}));
+  users.push({id:'gina',first:'',last:'',email:'gina.weber@firma.ch'});
+  const vals={anna:[80,80,90,100,100,90,60,50,80,90,100,70],ben:[50,60,60,70,80,80,40,40,70,70,60,50],carla:[100,100,100,90,80,60,30,30,50,60,60,40],david:[30,40,50,50,60,70,70,60,80,80,90,90],elena:[70,70,80,80,90,100,50,40,60,70,70,60],fabio:[0,0,20,40,60,80,80,60,50,40,30,20],lara:[90,90,80,70,70,60,40,40,70,80,80,60],marco:[40,50,50,60,60,50,30,20,50,60,70,70]};
+  const m=(id,role,lead,org)=>({uid:id,role,lead,org});
+  const cap={[YEAR]:{},[YEAR-1]:{}};
+  for(const k in vals){cap[YEAR][k]=vals[k].slice();cap[YEAR-1][k]=vals[k].map(v=>Math.max(0,v-20))}
+  const d1={id:'pm-ch',name:'Projektmanagement Schweiz',max:100,auto:false,year:YEAR,domain:'firma.ch',
+    members:[m('anna','owner','','PM Infrastruktur'),m('ben','admin','Anna Muster','PM Industrie'),m('carla','member','Anna Muster','PM Infrastruktur'),m('david','member','Anna Muster','PM Industrie'),m('elena','member','Ben Keller','PM Infrastruktur'),m('fabio','member','Ben Keller','PM Industrie')],
+    invites:[{id:uid(),email:'gina.weber@firma.ch',role:'member',at:new Date().toISOString()}],cap};
+  const cap2={[YEAR]:{lara:vals.lara.slice(),marco:vals.marco.slice(),anna:[20,20,10,0,0,10,20,30,20,10,0,20]}};
+  const d2={id:'pmo-eu',name:'PMO Europa',max:100,auto:true,year:YEAR,domain:'firma.ch',
+    members:[m('lara','owner','','PMO'),m('marco','member','Lara Brunner','PMO'),m('anna','member','Lara Brunner','PM Infrastruktur')],invites:[],cap:cap2};
+  return {v:1,users,depts:[d1,d2],me:null,view:{n:'login'}};
+}
+let S;
+const KEY='capa-demo-v1';
+try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!S||S.v!==1)S=seed();
+const ui={q:'',org:null,save:'idle'};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+window.claude?.hot?.snapshot?.(()=>S);
+
+// ---------- Zugriffe ----------
+const user=id=>S.users.find(u=>u.id===id);
+const dept=id=>S.depts.find(d=>d.id===id);
+const myDepts=()=>S.depts.filter(d=>d.members.some(m=>m.uid===S.me));
+const roleIn=d=>d.members.find(m=>m.uid===S.me)?.role;
+const isAdmin=d=>['owner','admin'].includes(roleIn(d));
+const row=(d,y,u)=>{d.cap[y]=d.cap[y]||{};return d.cap[y][u]=d.cap[y][u]||Array(12).fill(0)};
+const years=d=>[d.year,...Object.keys(d.cap).map(Number).filter(y=>y<d.year&&Object.values(d.cap[y]).some(r=>r.some(v=>v>0))).sort((a,b)=>b-a)];
+function totals(d,y,ids){const cap=ids.length*d.max;return MONTHS.map((_,i)=>{const t=ids.reduce((s,id)=>s+(d.cap[y]?.[id]?.[i]||0),0);return{t,cap,free:Math.max(0,cap-t),r:cap?t/cap:0}})}
+function acceptInvites(){const me=user(S.me);for(const d of S.depts){const i=d.invites.findIndex(x=>x.email===me.email);if(i>=0){if(!d.members.some(m=>m.uid===me.id))d.members.push({uid:me.id,role:d.invites[i].role,lead:'',org:''});d.invites.splice(i,1)}}}
+function ensureYear(d){if(d.auto&&d.year<YEAR){d.year=YEAR}}
+
+// ---------- UI-Bausteine ----------
+function toast(msg,sub,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<b>${esc(msg)}</b>${sub?`<small>${esc(sub)}</small>`:''}`;$('#toasts').append(t);setTimeout(()=>t.remove(),3800)}
+let closeMenu=()=>{};
+function menu(anchor,items){
+  closeMenu();const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');
+  m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':it.label?`<div class="lbl">${esc(it.label)}</div>`:`<button role="menuitem" data-i="${i}" class="${it.red?'red':''}">${ic(it.ic)} ${esc(it.t)}</button>`).join('');
+  document.body.append(m);const r=anchor.getBoundingClientRect();
+  m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';
+  m.querySelector('button')?.focus();
+  const off=e=>{if(!m.contains(e.target))closeMenu()},key=e=>{if(e.key==='Escape'){closeMenu();anchor.focus()}};
+  m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=items[b.dataset.i];closeMenu();it.do()});
+  setTimeout(()=>document.addEventListener('pointerdown',off),0);document.addEventListener('keydown',key);
+  closeMenu=()=>{m.remove();document.removeEventListener('pointerdown',off);document.removeEventListener('keydown',key);closeMenu=()=>{}};
+}
+function modal(html,bind){
+  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.append(o);const close=()=>{o.remove();document.removeEventListener('keydown',k)};
+  const k=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',k);
+  o.addEventListener('pointerdown',e=>{if(e.target===o)close()});
+  o.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
+  bind?.(o.querySelector('.modal'),close);(o.querySelector('[autofocus]')||o.querySelector('button,input'))?.focus();
+}
+function confirmBox(title,text,okLabel,danger,ok){
+  modal(`<h2>${esc(title)}</h2><p class="hint" style="font-size:14px">${text}</p><div class="foot"><button class="btn out" data-close>Abbrechen</button><button class="btn ${danger?'danger':''}" id="ok">${esc(okLabel)}</button></div>`,(m,close)=>{m.querySelector('#ok').onclick=()=>{close();ok()}})
+}
+function go(v){S.view=v;ui.q='';ui.org=null;persist();render();scrollTo(0,0)}
+
+// ---------- Demo-Leiste ----------
+function demoBar(){
+  const opts=S.users.filter(u=>u.first).map(u=>{const r=S.depts.map(d=>{const m=d.members.find(x=>x.uid===u.id);return m?ROLE[m.role]:null}).filter(Boolean);return `<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(name(u))}${r.length?' – '+r.join(', '):''}</option>`}).join('');
+  $('#demobar').innerHTML=`<span><b>Demo-Version</b> · Beispieldaten, nur in deinem Browser gespeichert</span><span class="sp"></span>
+  ${S.me?`<label class="row" style="gap:6px">Ansicht als <select id="switch" aria-label="Person wechseln">${opts}${user(S.me)&&!user(S.me).first?`<option selected>${esc(user(S.me).email)}</option>`:''}</select></label>`:''}
+  <button id="reset">Demo zurücksetzen</button>`;
+  $('#switch')&&($('#switch').onchange=e=>{S.me=e.target.value;acceptInvites();const v=S.view;if(v.d&&!dept(v.d)?.members.some(m=>m.uid===S.me))go({n:'home'});else{persist();render()}toast(`Du bist jetzt ${name(user(S.me))}`)});
+  $('#reset').onclick=()=>confirmBox('Demo zurücksetzen?','Alle Änderungen gehen verloren und die Beispieldaten werden neu geladen.','Zurücksetzen',true,()=>{S=seed();persist();render();toast('Demo zurückgesetzt')});
+}
+
+// ---------- Ansichten ----------
+function render(){
+  closeMenu();demoBar();
+  const v=S.view;
+  if(!S.me||v.n==='login')return renderLogin();
+  const me=user(S.me);
+  if(!me.first||!me.last)return renderOnboarding();
+  const head=`<header class="top"><div class="wrap"><button class="logo" id="home"><i>${logoSvg}</i>Capa</button>
+    <button class="who" id="who" aria-label="Benutzermenü">${avatar(me)}<span>${esc(name(me))}</span></button></div></header>`;
+  let body='';
+  if(v.n==='home')body=homeView();
+  else{const d=dept(v.d);if(!d||!roleIn(d)){S.view={n:'home'};return render()}ensureYear(d);body=deptView(d,v)}
+  $('#app').innerHTML=head+body;
+  $('#home').onclick=()=>go({n:'home'});
+  $('#who').onclick=e=>menu(e.currentTarget,[{label:me.email},{ic:'grid',t:'Meine Abteilungen',do:()=>go({n:'home'})},{ic:'user',t:'Profil',do:profileModal},'-',{ic:'out',t:'Abmelden',do:()=>{S.me=null;go({n:'login'})}}]);
+  bindView();
+}
+
+function renderLogin(){
+  const tone=v=>v>=100?'#fb7185':v>=80?'#fcd34d':v>=50?'#bef264':'#6ee7b7';
+  const prev=[['Anna M.',[60,80,100,90]],['Ben K.',[40,40,70,50]],['Carla S.',[100,90,60,30]]];
+  $('#app').innerHTML=`<div class="login"><section class="art"><span class="logo" style="color:#fff"><i>${logoSvg}</i>Capa</span>
+  <h3>Wer hat wann Luft?<br><span>Auf einen Blick.</span></h3>
+  <p>Alle Projektmanager tragen ihre Auslastung pro Monat ein. Das ganze Team sieht sofort, wo noch Kapazität frei ist, und die Leitung behält den Überblick.</p>
+  <div class="prev"><div style="color:#b8c0ff"><span></span>${['Jan','Feb','Mär','Apr'].map(m=>`<span style="text-align:center">${m}</span>`).join('')}</div>
+  ${prev.map(([n,v])=>`<div><span>${n}</span>${v.map(x=>`<span class="c" style="background:${tone(x)}">${x}%</span>`).join('')}</div>`).join('')}</div></section>
+  <section class="form"><div><h2 style="font-size:24px">Willkommen</h2><p class="hint" style="font-size:14px">Melde dich mit deinem Firmenkonto an. Kein Firmenkonto? Dann einfach mit deiner E-Mail.</p>
+  <div class="prov"><button class="btn out lg" data-p="Microsoft"><svg width="16" height="16" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>Mit Microsoft anmelden</button>
+  <button class="btn out lg" data-p="Google"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>Mit Google anmelden</button></div>
+  <div class="or">oder per E-Mail</div>
+  <form id="mf" style="display:grid;gap:10px"><input class="inp" id="lmail" type="email" placeholder="vorname.nachname@firma.ch" aria-label="E-Mail" style="height:46px"><button class="btn lg">${ic('mail')} Anmelde-Link senden</button></form>
+  <p class="hint" style="margin-top:22px;font-size:12px">In der Demo wählst du nach dem Klick einfach aus, als welche Beispielperson du dich anmeldest.</p></div></section></div>`;
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>pickPerson(b.dataset.p));
+  $('#mf').onsubmit=e=>{e.preventDefault();const em=$('#lmail').value.trim().toLowerCase();const u=S.users.find(x=>x.email===em);if(u)return login(u.id);if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast('Bitte eine gültige E-Mail eingeben',null,true);const n={id:uid(),first:'',last:'',email:em};S.users.push(n);login(n.id)};
+}
+function pickPerson(p){
+  const list=S.users.map(u=>{const r=S.depts.map(d=>{const m=d.members.find(x=>x.uid===u.id);return m?ROLE[m.role]+' in '+d.name:null}).filter(Boolean);const inv=S.depts.some(d=>d.invites.some(i=>i.email===u.email));
+    return `<button data-u="${u.id}">${avatar(u)}<span class="t"><b>${esc(u.first?name(u):u.email)}</b><small>${esc(r.length?r.join(' · '):inv?'Eingeladen, noch nie angemeldet':'Keine Abteilung')}</small></span></button>`}).join('');
+  modal(`<h2>Mit ${esc(p)} anmelden</h2><p class="hint" style="font-size:14px">Demo: Wähle, als wer du dich anmeldest. In der echten App kommt hier die ${esc(p)}-Anmeldung.</p><div class="pick">${list}</div>`,(m,close)=>{m.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{close();login(b.dataset.u)})});
+}
+function login(id){S.me=id;acceptInvites();S.view={n:'home'};persist();render();const u=user(id);if(u.first)toast(`Angemeldet als ${name(u)}`)}
+
+function renderOnboarding(){
+  const me=user(S.me);
+  $('#app').innerHTML=`<main><div class="wrap" style="max-width:560px;padding-top:6vh"><div class="card sec">
+  <span class="stat"><span class="i" style="margin:0">${ic('spark')}</span></span>
+  <h2 style="font-size:21px;margin-top:6px">Schön, dass du da bist!</h2><p>Wie heisst du? So erscheinst du auf den Boards deiner Kolleginnen und Kollegen. Angemeldet als ${esc(me.email)}.</p>
+  <form id="of"><div class="row" style="margin-top:18px;align-items:start"><div style="flex:1;min-width:180px"><label class="l" for="ofn">Vorname</label><input class="inp" id="ofn" required autofocus></div>
+  <div style="flex:1;min-width:180px"><label class="l" for="oln">Nachname</label><input class="inp" id="oln" required></div></div>
+  <button class="btn" style="margin-top:20px">Weiter</button></form></div></div></main>`;
+  $('#ofn').focus();
+  $('#of').onsubmit=e=>{e.preventDefault();me.first=$('#ofn').value.trim();me.last=$('#oln').value.trim();if(!me.first||!me.last)return;persist();render();const n=myDepts().length;toast(`Willkommen, ${me.first}!`,n?`Du bist jetzt in ${n===1?'einer Abteilung':n+' Abteilungen'}, zu der du eingeladen wurdest.`:'')};
+}
+
+function homeView(){
+  const me=user(S.me),ds=myDepts().sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const cards=ds.map(d=>{const ids=d.members.map(m=>m.uid),t=totals(d,d.year,ids);const r=roleIn(d);
+    return `<button class="card dept" data-open="${d.id}"><div class="row between" style="align-items:start;flex-wrap:nowrap"><h2 style="font-size:18px">${esc(d.name)}</h2><span class="badge ${r==='member'?'gray':''}">${ROLE[r]}</span></div>
+    <div class="row hint" style="margin-top:8px;gap:16px">${ic('users')} ${ids.length} <span class="row" style="gap:6px">${ic('cal')} ${d.year}</span></div>
+    <div class="spark" aria-label="Durchschnittliche Auslastung pro Monat">${t.map((x,i)=>{const a=ids.length?Math.round(x.t/ids.length):0;return `<div title="${MONTHS[i]}: Ø ${a} %"><span class="t"><i style="height:${Math.min(100,a/d.max*100)}%;background:${BAR[level(a,d.max)]}"></i></span><small style="${i===NOW.getMonth()&&d.year===YEAR?'font-weight:700;color:var(--ink)':''}">${MONTHS[i][0]}</small></div>`}).join('')}</div>
+    <span class="row" style="margin-top:16px;color:var(--pri);font-weight:500;font-size:14px;gap:4px">Board öffnen ${ic('right')}</span></button>`}).join('');
+  return `<main><div class="wrap narrow"><div class="row between" style="align-items:end"><div><div style="color:var(--pri);font-weight:500;font-size:14px">Hallo ${esc(me.first)}</div><h1>Meine Abteilungen</h1><p class="hint" style="font-size:15px;margin:6px 0 0">Wähle ein Board, um Kapazitäten anzusehen und einzutragen.</p></div>
+  ${ds.length?`<button class="btn" id="newd">${ic('plus')} Abteilung erstellen</button>`:''}</div>
+  ${ds.length?`<div class="grid3">${cards}</div>`:`<div class="empty"><span class="stat" style="justify-content:center"><span class="i" style="width:56px;height:56px;border-radius:16px">${ic('bld')}</span></span><h2 style="font-size:20px;margin-top:6px">Noch keine Abteilung</h2><p class="hint" style="max-width:440px;margin:8px auto 0;font-size:14px">Erstelle deine erste Abteilung und lade dein Team ein. Wurdest du eingeladen? Dann erscheint die Abteilung hier automatisch, sobald du mit der eingeladenen Adresse angemeldet bist (${esc(me.email)}).</p><button class="btn lg" id="newd" style="margin-top:22px">${ic('plus')} Abteilung erstellen</button></div>`}
+  </div></main>`;
+}
+
+function deptView(d,v){
+  const r=roleIn(d),tab=v.tab||'board';
+  const ys=years(d);const y=ys.includes(v.y)?v.y:d.year;v.y=y;
+  return `<main><div class="wrap"><div class="row between" style="align-items:end;gap:16px"><div><button class="back" id="back">${ic('left')} Abteilungen</button>
+  <div class="row" style="margin-top:2px"><h1>${esc(d.name)}</h1><span class="badge ${r==='member'?'gray':''}">${ROLE[r]}</span></div></div>
+  <nav class="tabs"><button class="${tab==='board'?'on':''}" data-tab="board">${ic('grid')} Board</button><button class="${tab==='set'?'on':''}" data-tab="set">${ic(r==='member'?'users':'gear')} ${r==='member'?'Team':'Team &amp; Einstellungen'}</button></nav></div>
+  <div style="margin-top:24px">${tab==='board'?boardView(d,y,ys):settingsView(d)}</div></div></main>`;
+}
+
+function boardView(d,y,ys){
+  const admin=isAdmin(d),editableYear=y===d.year;
+  const ids=d.members.map(m=>m.uid);
+  const all=totals(d,y,ids);
+  const isCur=y===YEAR,mo=isCur?NOW.getMonth():0;
+  let best=mo;for(let i=mo;i<12;i++)if(all[i].free>all[best].free)best=i;
+  const t=all[mo],avg=ids.length?Math.round(t.t/ids.length):0,mine=d.cap[y]?.[S.me]?.[mo]??0;
+  const stats=[['users','Personen',ids.length,`Maximum ${d.max} % pro Person`],['gauge',`Ø Auslastung ${MONTHS_L[mo]}`,avg+' %',`${t.t} % von ${t.cap} % verplant`],['spark',`Frei im ${MONTHS_L[mo]}`,t.free+' %',`Du bist bei ${mine} %`],['trend',isCur?'Am meisten Luft (ab jetzt)':'Am meisten Luft',MONTHS_L[best],`${all[best].free} % frei`]];
+  const orgs=[...new Set(d.members.map(m=>m.org).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  return `<div class="row between"><div class="row"><button class="btn out" id="year" aria-haspopup="menu" style="min-width:170px;justify-content:space-between">${ic(editableYear?'cal':'arch')} ${y} · ${editableYear?'aktuell':'Archiv'} <span style="opacity:.5">▾</span></button>
+  <span class="hint" style="font-size:14px">Maximum ${d.max} % pro Person und Monat</span></div>
+  <div class="row"><button class="btn out" id="csv">${ic('copy')} Für Excel kopieren</button>${admin?`<button class="btn" id="inv">${ic('uplus')} Personen einladen</button>`:''}</div></div>
+  <div class="stats" style="margin-top:20px">${stats.map(([i,k,v,h])=>`<div class="card stat"><span class="i">${ic(i)}</span><div><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="h">${esc(h)}</div></div></div>`).join('')}</div>
+  <div class="tools"><div class="row"><div class="search">${ic('search')}<input class="inp" id="q" placeholder="Person, Team Lead, Org Unit suchen…" value="${esc(ui.q)}" aria-label="Suchen"></div>
+  ${orgs.map(o=>`<button class="chip ${ui.org===o?'on':''}" data-org="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  <div class="row"><span class="legend">${[['low',`< ${Math.round(d.max*.5)}%`],['mid',`< ${Math.round(d.max*.8)}%`],['high',`< ${d.max}%`],['full',`${d.max}%`]].map(([l,t])=>`<span><i style="background:${BAR[l]}"></i>${t}</span>`).join('')}</span>
+  <span id="saved" class="hint" style="font-size:12px">${editableYear?`${ic('check')} Alles gespeichert`:`<span class="badge amber">${ic('lock')} Archiv, nur lesen</span>`}</span></div></div>
+  <div class="card tbl"><table class="b" id="tbl"></table></div>
+  ${editableYear?`<p class="hint" style="font-size:12px;margin-top:12px">Tipp: Zelle anklicken und Zahl tippen. Mit <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> oder <kbd>Enter</kbd> springst du weiter. In der echten App sehen alle Änderungen sofort live.</p>`:''}
+  <datalist id="leads">${[...new Set([...d.members.map(m=>name(user(m.uid))),...d.members.map(m=>m.lead).filter(Boolean)])].map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+  <datalist id="orgs">${orgs.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+}
+
+function tableHTML(d,y){
+  const admin=isAdmin(d),editableYear=y===d.year,q=ui.q.trim().toLowerCase();
+  let ms=d.members.filter(m=>{if(ui.org&&m.org!==ui.org)return false;if(!q)return true;const u=user(m.uid);return [name(u),u.email,m.lead,m.org].some(s=>(s||'').toLowerCase().includes(q))});
+  ms.sort((a,b)=>(a.uid===S.me?-1:b.uid===S.me?1:0)||(user(a.uid).last+user(a.uid).first).localeCompare(user(b.uid).last+user(b.uid).first,'de'));
+  const ids=ms.map(m=>m.uid),t=totals(d,y,ids),cm=y===YEAR?NOW.getMonth():-1,filtered=ms.length!==d.members.length;
+  const head=`<thead><tr><th class="stick sumlbl">${filtered?`SUMME (${ms.length} VON ${d.members.length})`:`SUMME TEAM (${d.members.length})`}</th><th></th><th></th>
+  ${t.map((x,i)=>`<th class="tot ${i===cm?'cur':''}" title="${MONTHS_L[i]}: ${x.t} % von ${x.cap} % verplant, ${x.free} % frei"><b class="mono">${x.t}%</b><div class="bar"><i style="width:${Math.min(100,x.r*100)}%;background:${BAR[level(x.r*d.max,d.max)]}"></i></div><small class="${x.free>0?'free':'full'}">${x.free>0?'frei '+x.free+'%':'voll'}</small></th>`).join('')}<th></th><th></th></tr>
+  <tr class="hd"><th class="stick left">Name</th><th class="left" style="padding-left:14px">Team Lead</th><th class="left" style="padding-left:14px">Org Unit</th>${MONTHS.map((m,i)=>`<th class="${i===cm?'cur':''}">${m}</th>`).join('')}<th>Ø</th><th></th></tr></thead>`;
+  const body=ms.map((m,ri)=>{const u=user(m.uid),ed=editableYear&&(admin||m.uid===S.me),vals=d.cap[y]?.[m.uid]||Array(12).fill(0),avg=Math.round(vals.reduce((a,b)=>a+b,0)/12);
+    const tx=(f,list,ph)=>ed?`<input class="txt" data-f="${f}" data-u="${m.uid}" list="${list}" value="${esc(m[f])}" placeholder="${ph}" maxlength="120" aria-label="${ph} von ${esc(name(u))}">`:`<div class="txt">${m[f]?esc(m[f]):'<span class="lv-empty">–</span>'}</div>`;
+    return `<tr class="${m.uid===S.me?'me':''}"><td class="stick"><div class="nm">${avatar(u)}<div><div class="row" style="gap:6px;flex-wrap:nowrap"><b>${esc(name(u))}</b>${m.uid===S.me?'<span class="badge" style="font-size:10px;padding:0 6px">Du</span>':''}</div><small>${esc(u.email)}</small></div></div></td>
+    <td class="tx">${tx('lead','leads','Team Lead')}</td><td class="tx">${tx('org','orgs','Org Unit')}</td>
+    ${vals.map((v,i)=>{const lv=level(v,d.max);return `<td class="mc ${i===cm?'cur':''}">${ed?`<input class="cell lv-${lv}" inputmode="numeric" autocomplete="off" data-r="${ri}" data-c="${i}" data-u="${m.uid}" value="${v?v+'%':''}" placeholder="–" aria-label="${esc(name(u))}, ${MONTHS_L[i]} in Prozent">`:`<div class="cell lv-${lv}">${v?v+'%':'–'}</div>`}</td>`}).join('')}
+    <td class="avg mono">${avg}%</td><td class="act">${ed?`<button class="btn ghost icon" data-rowmenu="${m.uid}" aria-label="Aktionen für ${esc(name(u))}">${ic('more')}</button>`:''}</td></tr>`}).join('');
+  return head+`<tbody>${body||`<tr><td colspan="17" style="padding:40px;text-align:center;color:var(--muted)">Keine Treffer für diese Suche.</td></tr>`}</tbody>`;
+}
+
+function settingsView(d){
+  const r=roleIn(d),admin=r!=='member',owner=r==='owner';
+  const ord={owner:0,admin:1,member:2};
+  const ms=[...d.members].sort((a,b)=>ord[a.role]-ord[b.role]||name(user(a.uid)).localeCompare(name(user(b.uid)),'de'));
+  const team=`<div class="card sec"><div class="row between" style="align-items:start"><div><h2>Team</h2><p class="hint" style="margin:6px 0 0;font-size:14px">${d.members.length} ${d.members.length===1?'Person hat':'Personen haben'} Zugriff auf dieses Board.</p></div>${admin?`<button class="btn" id="inv">${ic('uplus')} Personen einladen</button>`:''}</div>
+  <ul class="list">${ms.map(m=>{const u=user(m.uid);return `<li>${avatar(u)}<div class="t"><b style="font-weight:500">${esc(name(u))}</b>${m.uid===S.me?' <span class="hint">(du)</span>':''}<small>${esc([u.email,m.org,m.lead&&'Lead: '+m.lead].filter(Boolean).join(' · '))}</small></div>
+    <span class="badge ${m.role==='member'?'gray':''}">${m.role==='owner'?ic('crown'):m.role==='admin'?ic('shield'):''}${ROLE[m.role]}</span>${owner&&m.role!=='owner'?`<button class="btn ghost icon" data-mm="${m.uid}" aria-label="Rechte für ${esc(name(u))}">${ic('more')}</button>`:''}</li>`}).join('')}</ul>
+  ${admin&&d.invites.length?`<h3 style="font-size:14px;margin:22px 0 0;font-weight:500">Offene Einladungen</h3><ul class="list dash" style="margin-top:8px">${d.invites.map(i=>`<li><span class="av" style="background:var(--soft);color:var(--muted)">${ic('mail')}</span><div class="t">${esc(i.email)}<small>Wartet auf erste Anmeldung · eingeladen am ${new Date(i.at).toLocaleDateString('de-CH')}</small></div><span class="badge gray">${ROLE[i.role]}</span><button class="btn ghost icon" data-revoke="${i.id}" aria-label="Einladung an ${esc(i.email)} zurückziehen">${ic('trash')}</button></li>`).join('')}</ul>`:''}
+  <div class="roles"><p><b>Owner</b> vergibt Rechte, entfernt Personen und kann die Abteilung löschen.</p><p><b>Admin</b> lädt ein, bearbeitet das ganze Board und die Einstellungen.</p><p><b>User</b> trägt Kapazitäten, Team Lead und Org Unit nur in der eigenen Zeile ein.</p></div></div>`;
+  const boardSet=admin?`<div class="card sec"><h2>Board-Einstellungen</h2><p>Gilt für alle Personen in dieser Abteilung.</p>
+  <div class="field"><label class="l" for="sn">Name der Abteilung</label><input class="inp" id="sn" value="${esc(d.name)}" maxlength="120"></div>
+  <div class="field"><label class="l" for="sm">Maximum pro Person und Monat</label><div class="row"><input class="inp" id="sm" inputmode="numeric" value="${d.max}" style="width:110px"> <span class="hint">%</span></div><p class="hint" style="margin:6px 0 0">Höhere Werte können nicht eingetragen werden. Typisch: 100 %.</p></div>
+  ${owner?`<div class="field"><div class="row between"><label class="l" style="margin:0" for="sr">Nur Firmenadressen einladen</label><button class="sw" id="sr" role="switch" aria-checked="${!!d.domain}"></button></div>
+  <div id="domwrap" style="margin-top:8px;${d.domain?'':'display:none'}"><input class="inp" id="sd" value="${esc(d.domain||'')}" placeholder="firma.ch" aria-label="Firmen-Domain"></div><p class="hint" style="margin:6px 0 0" id="domhint">${d.domain?'Es können nur Adressen dieser Domain eingeladen werden.':'Es kann jede E-Mail-Adresse eingeladen werden.'}</p></div>`:''}
+  <button class="btn" id="savebs" style="margin-top:18px">Speichern</button>
+  <div class="row between" style="border-top:1px solid var(--line);margin-top:22px;padding-top:20px;flex-wrap:nowrap;align-items:start"><div><label class="l" for="sa" style="margin-bottom:2px">Jedes Jahr automatisch zurücksetzen</label><p class="hint" style="margin:0">Am 1. Januar startet automatisch ein neues Board mit 0 %. Personen und Angaben bleiben, das alte Jahr wird archiviert.</p></div><button class="sw" id="sa" role="switch" aria-checked="${d.auto}" aria-label="Automatisch zurücksetzen"></button></div></div>`:'';
+  const yr=admin?`<div class="card sec"><h2>Neues Jahr starten</h2><p>Aktuelles Board: <b style="color:var(--ink)">${d.year}</b>. Beim Zurücksetzen bleiben alle Personen, Team Leads und Org Units erhalten. Nur die Prozente starten wieder bei 0. Das Jahr ${d.year} bleibt als Archiv abrufbar.</p><button class="btn out" id="newyear" style="margin-top:16px">${ic('calplus')} Board für ${d.year+1} starten</button></div>`:'';
+  const danger=owner?`<div class="card sec danger-card"><h2 style="color:var(--red)">Abteilung löschen</h2><p>Löscht das Board mit allen Jahren und Einladungen endgültig.</p><button class="btn out" id="deld" style="margin-top:16px;color:var(--red)">${ic('trash')} Abteilung löschen</button></div>`
+    :`<div class="card sec"><h2>Abteilung verlassen</h2><p>Du verlierst den Zugriff auf dieses Board. Deine eingetragenen Werte werden gelöscht.</p><button class="btn out" id="leave" style="margin-top:16px">${ic('out')} Verlassen</button></div>`;
+  return `<div class="set">${team}<div style="display:grid;gap:22px">${boardSet}${yr}${danger}</div></div>`;
+}
+
+// ---------- Aktionen ----------
+function bindView(){
+  const v=S.view;
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go({n:'dept',d:b.dataset.open,tab:'board'}));
+  $('#newd')&&($('#newd').onclick=newDeptModal);
+  if(v.n!=='dept')return;
+  const d=dept(v.d);
+  $('#back').onclick=()=>go({n:'home'});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go({...v,tab:b.dataset.tab}));
+  $('#inv')&&($('#inv').onclick=()=>inviteModal(d));
+  if((v.tab||'board')==='board')bindBoard(d,v);else bindSettings(d);
+}
+
+function drawTable(d,v,focus){
+  $('#tbl').innerHTML=tableHTML(d,v.y);
+  if(focus){const el=document.querySelector(`input.cell[data-r="${focus[0]}"][data-c="${focus[1]}"]`);if(el){el.focus();el.select()}}
+}
+function refreshStats(d,v,focus){ // Kennzahlen und Summen neu zeichnen
+  const html=document.createElement('div');html.innerHTML=boardView(d,v.y,years(d));
+  $('.stats').replaceWith(html.querySelector('.stats'));
+  drawTable(d,v,focus);
+}
+function flashSaved(){const s=$('#saved');if(s){s.innerHTML=`<span style="color:var(--l-low)">${ic('check')} Gespeichert</span>`}}
+
+function bindBoard(d,v){
+  drawTable(d,v);
+  $('#year').onclick=e=>menu(e.currentTarget,years(d).map(y=>({ic:y===d.year?'cal':'arch',t:`${y} · ${y===d.year?'aktuell':'Archiv'}`,do:()=>go({...v,y})})));
+  $('#q').oninput=e=>{ui.q=e.target.value;drawTable(d,v)};
+  document.querySelectorAll('[data-org]').forEach(b=>b.onclick=()=>{ui.org=ui.org===b.dataset.org?null:b.dataset.org;document.querySelectorAll('[data-org]').forEach(x=>x.classList.toggle('on',x.dataset.org===ui.org));drawTable(d,v)});
+  $('#csv').onclick=()=>{const ids=d.members.map(m=>m.uid),t=totals(d,v.y,ids);const lines=[['Name','E-Mail','Team Lead','Org Unit',...MONTHS_L].join('\t'),...d.members.map(m=>{const u=user(m.uid);return [name(u),u.email,m.lead,m.org,...(d.cap[v.y]?.[m.uid]||Array(12).fill(0))].join('\t')}),['Summe','','','',...t.map(x=>x.t)].join('\t'),['Frei','','','',...t.map(x=>x.free)].join('\t')];
+    navigator.clipboard.writeText(lines.join('\n')).then(()=>toast('Tabelle kopiert','In Excel einfach einfügen (Ctrl+V). In der echten App gibt es einen Download.'),()=>toast('Kopieren nicht erlaubt','Dein Browser hat den Zugriff auf die Zwischenablage blockiert.',true))};
+  const tbl=$('#tbl');
+  tbl.addEventListener('focusin',e=>{const c=e.target;if(c.classList?.contains('cell')){c.dataset.orig=c.value;c.value=c.value.replace('%','');c.className='cell';c.select();requestAnimationFrame(()=>c.select())}});
+  const commit=(c,move,rel)=>{
+    const raw=c.value.replace(/%/g,'').trim(),uidv=c.dataset.u,i=+c.dataset.c,r=row(d,v.y,uidv),prev=r[i];
+    let n=raw===''?0:/^\d{1,4}$/.test(raw)?+raw:null;
+    if(n===null){toast('Bitte eine ganze Zahl eingeben','z.B. 80 für 80 %',true);n=prev}
+    else if(n>d.max){toast(`Maximal ${d.max} % pro Monat`,'Das Maximum legt ein Admin in den Einstellungen fest.',true);n=prev}
+    const changed=n!==prev;r[i]=n;persist();
+    const to=move?[Math.max(0,Math.min(tbl.querySelectorAll('tbody tr').length-1,+c.dataset.r+move[0])),Math.max(0,Math.min(11,i+move[1]))]:rel?.classList?.contains('cell')?[rel.dataset.r,rel.dataset.c]:null;
+    if(changed){refreshStats(d,v,to);flashSaved()}
+    else{c.value=n?n+'%':'';c.className='cell lv-'+level(n,d.max);if(move){const el=tbl.querySelector(`input.cell[data-r="${to[0]}"][data-c="${to[1]}"]`);el?.focus()}delete c.dataset.moving}
+  };
+  tbl.addEventListener('focusout',e=>{const c=e.target;if(c.classList?.contains('cell')&&!c.dataset.moving)commit(c,null,e.relatedTarget)});
+  tbl.addEventListener('input',e=>{const c=e.target;if(c.classList?.contains('cell')){c.value=c.value.replace(/[^\d%]/g,'').slice(0,5);c.classList.toggle('over',(+c.value.replace('%','')||0)>d.max)}});
+  tbl.addEventListener('keydown',e=>{const c=e.target;
+    if(c.classList?.contains('txt')){if(e.key==='Enter')c.blur();if(e.key==='Escape'){c.value=d.members.find(m=>m.uid===c.dataset.u)[c.dataset.f]||'';c.blur()}return}
+    if(!c.classList?.contains('cell'))return;
+    if(e.key==='Escape'){c.value=c.dataset.orig.replace('%','');c.blur();return}
+    const all=c.selectionStart===0&&c.selectionEnd===c.value.length;
+    const mv={ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[e.shiftKey?-1:1,0]};
+    if(e.key==='ArrowLeft'&&(all||c.selectionStart===0))mv.ArrowLeft=[0,-1];
+    if(e.key==='ArrowRight'&&(all||c.selectionStart===c.value.length))mv.ArrowRight=[0,1];
+    const m=mv[e.key];if(m){e.preventDefault();c.dataset.moving='1';commit(c,m)}
+  });
+  tbl.addEventListener('change',e=>{const c=e.target;if(c.classList?.contains('txt')){const m=d.members.find(x=>x.uid===c.dataset.u);m[c.dataset.f]=c.value.trim();persist();flashSaved();
+    const box=document.createElement('div');box.innerHTML=boardView(d,v.y,years(d));document.querySelector('.tools').replaceWith(box.querySelector('.tools'));bindBoardTools(d,v)}});
+  tbl.addEventListener('click',e=>{const b=e.target.closest('[data-rowmenu]');if(!b)return;const u=b.dataset.rowmenu,r=row(d,v.y,u),f=r.findIndex(x=>x>0);
+    const set=vals=>{d.cap[v.y][u]=vals;persist();refreshStats(d,v);flashSaved()};
+    menu(b,[{label:'Schnell ausfüllen'},...[100,80,50].filter(p=>p<=d.max).map(p=>({ic:'fill',t:`Ganzes Jahr auf ${p} %`,do:()=>set(Array(12).fill(p))})),
+      ...(f>=0?[{ic:'fill',t:`${MONTHS_L[f]} (${r[f]} %) auf Folgemonate`,do:()=>set(r.map((x,i)=>i>f?r[f]:x))}]:[]),'-',{ic:'erase',t:'Zeile leeren',red:true,do:()=>set(Array(12).fill(0))}])});
+}
+function bindBoardTools(d,v){
+  $('#q').oninput=e=>{ui.q=e.target.value;drawTable(d,v)};
+  document.querySelectorAll('[data-org]').forEach(b=>b.onclick=()=>{ui.org=ui.org===b.dataset.org?null:b.dataset.org;document.querySelectorAll('[data-org]').forEach(x=>x.classList.toggle('on',x.dataset.org===ui.org));drawTable(d,v)});
+  flashSaved();
+}
+
+function bindSettings(d){
+  const owner=roleIn(d)==='owner';
+  document.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const m=d.members.find(x=>x.uid===b.dataset.mm),u=user(m.uid),n=name(u);
+    menu(b,[m.role==='member'?{ic:'shield',t:'Zum Admin machen',do:()=>{m.role='admin';persist();render();toast(`${n} ist jetzt Admin`)}}:{ic:'user',t:'User-Rechte geben',do:()=>{m.role='member';persist();render();toast(`${n} hat jetzt User-Rechte`)}},
+      {ic:'crown',t:'Owner-Rolle übergeben',do:()=>confirmBox('Owner-Rolle übergeben?',`${esc(n)} wird Owner dieser Abteilung. Du wirst danach Admin.`,'Übergeben',false,()=>{m.role='owner';d.members.find(x=>x.uid===S.me).role='admin';persist();render();toast('Owner-Rolle übergeben')})},
+      '-',{ic:'uminus',t:'Aus Abteilung entfernen',red:true,do:()=>confirmBox(`${n} entfernen?`,'Die Person verliert den Zugriff. Ihre eingetragenen Kapazitäten werden gelöscht.','Entfernen',true,()=>{d.members=d.members.filter(x=>x!==m);for(const y in d.cap)delete d.cap[y][m.uid];persist();render();toast(`${n} entfernt`)})}])});
+  document.querySelectorAll('[data-revoke]').forEach(b=>b.onclick=()=>{d.invites=d.invites.filter(i=>i.id!==b.dataset.revoke);persist();render();toast('Einladung zurückgezogen')});
+  if($('#sr'))$('#sr').onclick=e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';e.currentTarget.setAttribute('aria-checked',on);$('#domwrap').style.display=on?'':'none';$('#domhint').textContent=on?'Es können nur Adressen dieser Domain eingeladen werden.':'Es kann jede E-Mail-Adresse eingeladen werden.'};
+  if($('#savebs'))$('#savebs').onclick=()=>{const n=$('#sn').value.trim(),mx=+$('#sm').value;
+    if(!n)return toast('Der Name darf nicht leer sein',null,true);if(!(mx>=1&&mx<=1000))return toast('Maximum zwischen 1 und 1000 %',null,true);
+    if(owner){const on=$('#sr').getAttribute('aria-checked')==='true',dm=$('#sd').value.trim().toLowerCase().replace(/^@/,'');if(on&&!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(dm))return toast('Keine gültige Domain',null,true);d.domain=on?dm:null}
+    d.name=n;d.max=Math.round(mx);persist();render();toast('Einstellungen gespeichert')};
+  if($('#sa'))$('#sa').onclick=e=>{d.auto=!d.auto;e.currentTarget.setAttribute('aria-checked',d.auto);persist();toast(d.auto?'Automatischer Jahreswechsel aktiviert':'Automatischer Jahreswechsel deaktiviert')};
+  if($('#newyear'))$('#newyear').onclick=()=>{const nx=d.year+1;confirmBox(`Board für ${nx} starten?`,`Alle Kapazitäten starten für ${nx} bei 0 %. Die Werte aus ${d.year} werden archiviert und können nicht mehr bearbeitet werden.`,`${nx} starten`,false,()=>{d.year=nx;d.cap[nx]={};persist();go({n:'dept',d:d.id,tab:'board'});toast(`Das Jahr ${nx} ist gestartet`,'Alle Kapazitäten stehen auf 0 %. Das alte Jahr findest du oben im Jahres-Menü.')})};
+  if($('#deld'))$('#deld').onclick=()=>modal(`<h2>Wirklich löschen?</h2><p class="hint" style="font-size:14px">Tippe <b style="color:var(--ink)">${esc(d.name)}</b> ein, um zu bestätigen.</p><input class="inp" id="cn" placeholder="${esc(d.name)}" autofocus aria-label="Name zur Bestätigung"><div class="foot"><button class="btn out" data-close>Abbrechen</button><button class="btn danger" id="ok" disabled>Endgültig löschen</button></div>`,(m,close)=>{const i=m.querySelector('#cn'),ok=m.querySelector('#ok');i.oninput=()=>ok.disabled=i.value.trim()!==d.name;ok.onclick=()=>{close();S.depts=S.depts.filter(x=>x!==d);go({n:'home'});toast('Abteilung gelöscht')}});
+  if($('#leave'))$('#leave').onclick=()=>confirmBox(`„${esc(d.name)}“ verlassen?`,'Um wieder Zugriff zu bekommen, muss dich ein Admin erneut einladen.','Verlassen',true,()=>{d.members=d.members.filter(m=>m.uid!==S.me);for(const y in d.cap)delete d.cap[y][S.me];go({n:'home'});toast('Abteilung verlassen')});
+}
+
+function inviteModal(d){
+  const owner=roleIn(d)==='owner',dom=d.domain;
+  modal(`<h2>Personen einladen</h2><p class="hint" style="font-size:14px">Nur eingeladene Personen haben Zugriff auf das Board. Mehrere Adressen mit Komma oder Zeilenumbruch trennen.</p>
+  <label class="l" for="ie" style="margin-top:16px">E-Mail-Adressen</label><textarea class="inp" id="ie" rows="4" placeholder="${dom?'vorname.nachname@'+esc(dom):'name@beispiel.ch'}" autofocus></textarea>
+  ${dom?`<p class="hint" style="margin:6px 0 0">${ic('info')} Es können nur Adressen von <b style="color:var(--ink)">@${esc(dom)}</b> eingeladen werden.</p>`:''}<p id="iw" style="color:var(--red);font-size:13px;margin:4px 0 0"></p>
+  ${owner?`<label class="l" for="ir" style="margin-top:12px">Rolle</label><select class="inp" id="ir"><option value="member">User – trägt nur die eigene Zeile ein</option><option value="admin">Admin – lädt ein und bearbeitet das ganze Board</option></select>`:''}
+  <div class="foot" style="justify-content:space-between"><button class="btn ghost" id="cl">${ic('copy')} Login-Link kopieren</button><button class="btn" id="go" disabled>Einladen</button></div>`,(m,close)=>{
+    const ta=m.querySelector('#ie'),go=m.querySelector('#go'),w=m.querySelector('#iw');
+    const list=()=>ta.value.split(/[\s,;]+/).map(e=>e.trim().toLowerCase()).filter(Boolean);
+    ta.oninput=()=>{const l=list(),bad=dom?l.filter(e=>!e.endsWith('@'+dom)):[];w.textContent=bad.length?`Nicht @${dom}: ${bad.join(', ')}`:'';go.disabled=!l.length||bad.length>0;go.textContent=l.length>1?`${l.length} Personen einladen`:'Einladen'};
+    m.querySelector('#cl').onclick=()=>navigator.clipboard.writeText('https://capa.example/login').then(()=>toast('Link kopiert','In der echten App ist das der Login-Link eurer Capa-Adresse.'),()=>toast('Kopieren nicht erlaubt',null,true));
+    go.onclick=()=>{const role=m.querySelector('#ir')?.value||'member',done=[],fail=[];
+      for(const e of list()){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){fail.push(e+': keine gültige Adresse');continue}
+        if(d.members.some(x=>user(x.uid).email===e)){fail.push(e+': bereits Mitglied');continue}
+        if(d.invites.some(x=>x.email===e)){fail.push(e+': bereits eingeladen');continue}
+        d.invites.push({id:uid(),email:e,role,at:new Date().toISOString()});if(!S.users.some(u=>u.email===e))S.users.push({id:uid(),first:'',last:'',email:e});done.push(e)}
+      persist();
+      if(done.length)toast(done.length===1?`${done[0]} wurde eingeladen`:`${done.length} Personen eingeladen`,'Melde dich ab und mit dieser Adresse an, um den Beitritt zu sehen.');
+      if(fail.length){w.textContent=fail.join(' · ')}else{close();render()}};
+  });
+}
+
+function newDeptModal(){
+  modal(`<h2>Neue Abteilung</h2><p class="hint" style="font-size:14px">Du wirst Owner und kannst danach dein Team einladen und Rechte vergeben.</p><form id="nf"><label class="l" for="nn" style="margin-top:16px">Name der Abteilung</label><input class="inp" id="nn" placeholder="z.B. Projektmanagement Schweiz" maxlength="120" autofocus required><div class="foot"><button type="button" class="btn out" data-close>Abbrechen</button><button class="btn">Erstellen</button></div></form>`,(m,close)=>{
+    m.querySelector('#nf').onsubmit=e=>{e.preventDefault();const n=m.querySelector('#nn').value.trim();if(!n)return;const me=user(S.me),dm=me.email.split('@')[1];
+      const d={id:uid(),name:n,max:100,auto:false,year:YEAR,domain:FREEMAIL.includes(dm)?null:dm,members:[{uid:S.me,role:'owner',lead:'',org:''}],invites:[],cap:{[YEAR]:{}}};
+      S.depts.push(d);close();go({n:'dept',d:d.id,tab:'board'});toast('Abteilung erstellt','Lade jetzt dein Team ein.')}});
+}
+function profileModal(){
+  const me=user(S.me);
+  modal(`<h2>Dein Profil</h2><p class="hint" style="font-size:14px">Angemeldet als ${esc(me.email)}</p><form id="pf"><div class="row" style="margin-top:14px;align-items:start"><div style="flex:1;min-width:150px"><label class="l" for="pfn">Vorname</label><input class="inp" id="pfn" value="${esc(me.first)}" required></div><div style="flex:1;min-width:150px"><label class="l" for="pln">Nachname</label><input class="inp" id="pln" value="${esc(me.last)}" required></div></div><div class="foot"><button type="button" class="btn out" data-close>Abbrechen</button><button class="btn">Speichern</button></div></form>`,(m,close)=>{
+    m.querySelector('#pf').onsubmit=e=>{e.preventDefault();const f=m.querySelector('#pfn').value.trim(),l=m.querySelector('#pln').value.trim();if(!f||!l)return;me.first=f;me.last=l;persist();close();render();toast('Profil gespeichert')}});
+}
+
+render();
+}
+</script>
+</body>
+</html>
